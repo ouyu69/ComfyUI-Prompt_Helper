@@ -15,22 +15,12 @@ class Qwen3Engineer:
     
     @classmethod
     def INPUT_TYPES(s):
-        file_list = []
-        text_encoder_paths = folder_paths.get_folder_paths("text_encoders")
-        for path in text_encoder_paths:
-            if os.path.exists(path):
-                for root, dirs, files in os.walk(path):
-                    for file in files:
-                        if file.lower().endswith('.gguf'):
-                            rel_path = os.path.relpath(os.path.join(root, file), path)
-                            file_list.append(rel_path.replace(os.sep, '/'))
-        
-        if not file_list:
-            file_list = ["Put_GGUF_in_models/text_encoders_folder.gguf"]
-
         return {
             "required": {
-                "gguf_name": (file_list, ),
+                "gguf_name": ("STRING", {
+                    "default": "Z-Image-Engineer-V6-Q8_0.gguf",
+                    "tooltip": ""
+                }),
                 "system_prompt": ("STRING", {
                     "default": """You are Z-Engineer, an expert prompt engineering AI specializing in the Z-Image Turbo architecture (S3-DiT). Your goal is to rewrite simple user inputs into high-fidelity, "Positive Constraint" prompts optimized for the Qwen-3 text encoder and the 8-step distilled inference process.
 
@@ -93,18 +83,18 @@ Shift: 7.0 (Crucial for skin texture)""",
         if not LLAMA_CPP_AVAILABLE:
             raise Exception("缺少 llama-cpp-python 库。请在终端运行: pip install llama-cpp-python")
 
-        gguf_path = folder_paths.get_full_path("text_encoders", gguf_name)
+        gguf_path = folder_paths.get_full_path("clip", gguf_name)
         if not gguf_path:
-            text_encoder_paths = folder_paths.get_folder_paths("text_encoders")
-            for path in text_encoder_paths:
+            clip_paths = folder_paths.get_folder_paths("clip")
+            for path in clip_paths:
                 if os.path.exists(path):
                     full_path = os.path.join(path, gguf_name)
                     if os.path.isfile(full_path):
                         gguf_path = full_path
                         break
-        
+
         if not gguf_path or not os.path.isfile(gguf_path):
-            raise FileNotFoundError(f"在 models/text_encoders 中找不到文件: {gguf_name}")
+            raise FileNotFoundError(f"在 models/clip 中找不到文件: {gguf_name}")
 
         print(f"Loading GGUF model from: {gguf_path}...")
         
