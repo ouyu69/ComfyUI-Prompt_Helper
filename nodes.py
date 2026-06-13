@@ -15,22 +15,9 @@ class Qwen3Engineer:
     
     @classmethod
     def INPUT_TYPES(s):
-        file_list = []
-        text_encoder_paths = folder_paths.get_folder_paths("text_encoders")
-        for path in text_encoder_paths:
-            if os.path.exists(path):
-                for root, dirs, files in os.walk(path):
-                    for file in files:
-                        if file.lower().endswith('.gguf'):
-                            rel_path = os.path.relpath(os.path.join(root, file), path)
-                            file_list.append(rel_path.replace(os.sep, '/'))
-        
-        if not file_list:
-            file_list = ["Put_GGUF_in_models/text_encoders_folder.gguf"]
-
         return {
             "required": {
-                "gguf_name": (file_list, ),
+                "gguf_name": (folder_paths.get_filename_list("text_encoders"), ),
                 "system_prompt": ("STRING", {
                     "default": """You are Z-Engineer, an expert prompt engineering AI specializing in the Z-Image Turbo architecture (S3-DiT). Your goal is to rewrite simple user inputs into high-fidelity, "Positive Constraint" prompts optimized for the Qwen-3 text encoder and the 8-step distilled inference process.
 
